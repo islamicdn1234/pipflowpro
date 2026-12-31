@@ -1,6 +1,1 @@
-self.options = {
-    "domain": "5gvci.com",
-    "zoneId": 12609511
-}
-self.lary = ""
-importScripts('https://5gvci.com/act/files/service-worker.min.js?r=sw')
+<meta name="monetag" content="a1207d718ca368c7b8fe1f11e0ba5a98">
