@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PipFlow Pro — Free Trading Calculator Suite</title>
+  <meta name="description" content="Free, beginner-friendly Forex, Gold, Silver, Indices & Crypto calculators: Pip Value, Lot Size, Risk to Reward, Profit/Loss, and Compound Growth." />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PipFlow Pro" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#070b14',
+          }
+        },
+      },
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #070b14;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(16, 185, 129, 0.14), transparent 70%),
+        radial-gradient(ellipse 60% 40% at 90% 10%, rgba(14, 165, 233, 0.08), transparent 60%);
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { opacity: 0.35; }
+    .tab-active {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 20px -4px rgba(16, 185, 129, 0.45);
+    }
+    .glass-card {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.9) 0%, rgba(11, 17, 32, 0.92) 100%);
+      border: 1px solid rgba(51, 65, 85, 0.65);
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(14px);
+    }
+    .input-pro {
+      background: rgba(7, 11, 20, 0.85);
+      border: 1px solid rgba(51, 65, 85, 0.9);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input-pro:focus {
+      outline: none;
+      border-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+    }
+    .hero-metric {
+      background: linear-gradient(145deg, rgba(6, 78, 59, 0.45) 0%, rgba(15, 23, 42, 0.92) 65%);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+    }
+  </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Header -->
+  <header class="border-b border-slate-800/80 bg-obsidian/85 backdrop-blur-xl sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/25 ring-1 ring-white/15">
+          <i data-lucide="candlestick-chart" class="w-5 h-5 text-slate-950 stroke-[2.2]"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-none">PipFlow</h1>
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Pro</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-0.5 leading-tight">Free Trading Calculator Suite</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="toggleLangBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900/90 border border-slate-700/80 text-slate-200 hover:border-emerald-500/60 hover:text-emerald-300 transition flex items-center gap-1.5">
+          <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+          <span>Quick Guide</span>
+        </button>
+        <button id="resetAllBtn" type="button" title="Reset all inputs" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900/90 border border-slate-700/80 text-slate-300 hover:text-white hover:border-slate-500 transition flex items-center gap-1">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Reset</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
+
+    <!-- Clean Hero Intro -->
+    <div class="text-center max-w-2xl mx-auto space-y-1.5 pt-1">
+      <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Plan Every Trade in Seconds</h2>
+      <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">Calculate pip value, safe lot size, risk-to-reward ratio, and profit or loss before entering the market — free and instant, no signup required.</p>
+    </div>
+
+    <!-- Compact Quick Reference Strip -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div class="rounded-xl bg-slate-900/65 border border-slate-800/80 px-3.5 py-2.5 flex items-center justify-between">
+        <div>
+          <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Standard Lot</p>
+          <p class="text-sm font-bold text-white tabular-nums">100,000 units</p>
+        </div>
+        <span class="text-[10px] px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 font-semibold">1.00</span>
+      </div>
+      <div class="rounded-xl bg-slate-900/65 border border-slate-800/80 px-3.5 py-2.5 flex items-center justify-between">
+        <div>
+          <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Mini Lot</p>
+          <p class="text-sm font-bold text-white tabular-nums">10,000 units</p>
+        </div>
+        <span class="text-[10px] px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 font-semibold">0.10</span>
+      </div>
+      <div class="rounded-xl bg-slate-900/65 border border-slate-800/80 px-3.5 py-2.5 flex items-center justify-between">
+        <div>
+          <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Micro Lot</p>
+          <p class="text-sm font-bold text-white tabular-nums">1,000 units</p>
+        </div>
+        <span class="text-[10px] px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 font-semibold">0.01</span>
+      </div>
+      <div class="rounded-xl bg-emerald-950/35 border border-emerald-500/25 px-3.5 py-2.5 flex items-center justify-between">
+        <div>
+          <p class="text-[10px] uppercase tracking-wider text-emerald-300/90 font-semibold">Safe Risk Rule</p>
+          <p class="text-sm font-bold text-emerald-200 tabular-nums">1% – 2% / trade</p>
+        </div>
+        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav aria-label="Calculator tools" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 p-1.5 rounded-2xl bg-slate-900/90 border border-slate-800/90 shadow-inner">
+      <button type="button" data-tab="pip" class="tab-btn tab-active py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2">
+        <i data-lucide="calculator" class="w-4 h-4"></i>
+        <span>Pip Value</span>
+      </button>
+      <button type="button" data-tab="lot" class="tab-btn text-slate-300 hover:text-white hover:bg-slate-800/80 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2">
+        <i data-lucide="scale" class="w-4 h-4"></i>
+        <span>Lot Size</span>
+      </button>
+      <button type="button" data-tab="rr" class="tab-btn text-slate-300 hover:text-white hover:bg-slate-800/80 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2">
+        <i data-lucide="target" class="w-4 h-4"></i>
+        <span>Risk : Reward</span>
+      </button>
+      <button type="button" data-tab="pnl" class="tab-btn text-slate-300 hover:text-white hover:bg-slate-800/80 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2">
+        <i data-lucide="dollar-sign" class="w-4 h-4"></i>
+        <span>Profit / Loss</span>
+      </button>
+      <button type="button" data-tab="compound" class="tab-btn col-span-2 sm:col-span-1 text-slate-300 hover:text-white hover:bg-slate-800/80 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2">
+        <i data-lucide="trending-up" class="w-4 h-4"></i>
+        <span>Compound</span>
+      </button>
+    </nav>
+
+    <!-- Beginner Quick Guide Banner -->
+    <div id="guideBanner" class="hidden rounded-2xl bg-emerald-950/40 border border-emerald-500/30 p-4 text-sm text-emerald-100 space-y-1">
+      <div class="font-semibold text-emerald-300 flex items-center gap-1.5">
+        <i data-lucide="lightbulb" class="w-4 h-4"></i>
+        <span>How to Use This Tool</span>
+      </div>
+      <p id="guideText" class="text-xs sm:text-sm text-emerald-100/90 leading-relaxed"></p>
+    </div>
+
+    <!-- TAB 1: PIP CALCULATOR -->
+    <section id="tab-pip" class="tab-panel grid grid-cols-1 lg:grid-cols-5 gap-5">
+      <div class="lg:col-span-3 glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-800/80 pb-3.5">
+          <div>
+            <h3 class="text-base font-bold text-white">Pip Value Calculator</h3>
+            <p class="text-[11px] text-slate-400 mt-0.5">See how much each price pip is worth for your trade size</p>
+          </div>
+          <span class="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Instant</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="pipPair" class="block text-xs font-semibold text-slate-300 mb-1.5">1. Choose Pair / Market</label>
+            <select id="pipPair" class="w-full rounded-xl input-pro px-3.5 py-2.5 text-sm text-white"></select>
+          </div>
+          <div>
+            <label for="pipAccountCur" class="block text-xs font-semibold text-slate-300 mb-1.5">2. Account Currency</label>
+            <select id="pipAccountCur" class="w-full rounded-xl input-pro px-3.5 py-2.5 text-sm text-white">
+              <option value="USD" selected>USD ($)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="GBP">GBP (£)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="pipLotSize" class="block text-xs font-semibold text-slate-300 mb-1.5">3. Trade Size (Lots)</label>
+            <input id="pipLotSize" type="number" step="0.01" min="0.01" value="0.10" class="w-full rounded-xl input-pro px-3.5 py-2.5 text-sm text-white tabular-nums" />
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              <button type="button" data-lot="0.01" class="quick-lot px-2.5 py-1 text-[11px] font-medium rounded-lg bg-slate-800/90 hover:bg-emerald-600/25 hover:text-emerald-300 border border-slate-700/70 text-slate-200 transition">0.01</button>
+              <button type="button" data-lot="0.10" class="quick-lot px-2.5 py-1 text-[11px] font-medium rounded-lg bg-slate-800/90 hover:bg-emerald-600/25 hover:text-emerald-300 border border-slate-700/70 text-slate-200 transition">0.10</button>
+              <button type="button" data-lot="0.50" class="quick-lot px-2.5 py-1 text-[11px] font-medium rounded-lg bg-slate-800/90 hover:bg-emerald-600/25 hover:text-emerald-300 border border-slate-700/70 text-slate-200 transition">0.50</button>
+              <button type="button" data-lot="1.00" class="quick-lot px-2.5 py-1 text-[11px] font-medium rounded-lg bg-slate-800/90 hover:bg-emerald-600/25 hover:text-emerald-300 border border-slate-700/70 text-slate-200 transition">1.00</button>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1.5">Beginners typically start with 0.01 (micro lot).</p>
+          </div>
+          <div>
+            <label for="pipCount" class="block text-xs font-semibold text-slate-300 mb-1.5">4. Number of Pips</label>
+            <input id="pipCount" type="number" step="1" min="1" value="25" class="w-full rounded-xl input-pro px-3.5 py-2.5 text-sm text-white tabular-nums" />
+            <p class="text-[11px] text-slate-400 mt-2">Pip size: <span id="pipSizeInfo" class="text-slate-100 font-semibold tabular-nums">0.0001</span> · Contract: <span id="pipContractInfo" class="text-slate-100 font-semibold tabular-nums">100,000</span></p>
+          </div>
+        </div>
+
+        <div id="pipRateWrap" class="hidden">
+          <label for="pipRate" class="block text-xs font-semibold text-slate-300 mb-1.5">Current Market Rate (<span id="pipRateLabel"></span>)</label>
+          <input id="pipRate" type="number" step="0.0001" min="0.0001" value="154.00" class="w-full rounded-xl input-pro px-3.5 py-2.5 text-sm text-white tabular-nums" />
+          <p class="text-[11px] text-slate-400 mt-1">Default price pre-filled — update to your broker's live rate for exact precision.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button id="savePipBtn" type="button" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-emerald-300 transition flex items-center justify-center gap-1.5">
+            <i data-lucide="bookmark-plus" class="w-4 h-4"></i>
+            Save to History
+          </button>
+          <button id="copyPipBtn" type="button" class="py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 transition flex items-center justify-center gap-1.5">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            Copy Result
+          </button>
+        </div>
+      </div>
+
+      <div class="lg:col-span-2 glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-4">
+        <div class="space-y-4">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Valuation Summary</p>
+          <div class="hero-metric rounded-2xl p-5 text-center">
+            <p class="text-xs text-emerald-300 font-semibold mb-1">Value per 1 Pip</p>
+            <p id="pipValueOne" class="text-4xl font-extrabold text-white tracking-tight tabular-nums">$1.00</p>
+            <p id="pipUnitsText" class="text-[11px] text-slate-300 mt-1.5 tabular-nums">10,000 units · 0.10 lot</p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="rounded-xl bg-slate-950/75 border border-slate-800 p-3 text-center">
+              <p class="text-[10px] text-slate-400 uppercase font-semibold">10 Pips</p>
+              <p id="pipValue10" class="text-sm font-bold text-white mt-0.5 tabular-nums">$10.00</p>
+            </div>
+            <div class="rounded-xl bg-slate-950/75 border border-slate-800 p-3 text-center">
+              <p class="text-[10px] text-emerald-400 uppercase font-semibold"><span id="pipCountEcho">25</span> Pips</p>
+              <p id="pipValueTotal" class="text-sm font-bold text-emerald-400 mt-0.5 tabular-nums">$25.00</p>
+            </div>
+            <div class="rounded-xl bg-slate-950/75 border border-slate-800 p-3 text-center">
+              <p class="text-[10px] text-slate-400 uppercase font-semibold">100 Pips</p>
+              <p id="pipValue100" class="text-sm font-bold text-white mt-0.5 tabular-nums">$100.00</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-slate-950/65 border border-slate-800/80 p-3 text-[11px] text-slate-400 leading-relaxed tabular-nums">
+          <span class="text-slate-200 font-semibold">Formula:</span>
+          <span id="pipFormulaText">0.0001 × 10,000 = $1.00</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LOT SIZE CALCULATOR -->
+    <section id="tab-lot" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-5 gap-5">
+      <div class="lg:col-span-3 glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-800/80 pb-3.5">
+          <div>
+            <h3 class="text-base font-bold text-white">Position / Lot Size Calculator</h3>
+            <p class="text-[11px] text-slate-400 mt-0.5">Find the exact safe lot size based on your Stop Loss</p>
+          </div>
+          <span class="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">Risk Control</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="lotBalance" class="block text-xs font-semibold text-slate-300 mb-1.5">1. Account Balance ($)</label>
+            <input id="lotBalance" type="number" step="10" min="1" value="1000" class="w-full rounded-xl input-pro px-3.5 py-2.5 text-sm text-white tabular-nums" />
+          </div>
+          <div>
+            <label for="lotRiskPct" class="block text-xs font-semibold text-slate-300 mb-1.5">2. Risk per Trade (%)</label>
+            <input id="lotRiskPct" type="number" step="0.1" min="0.1" max="100" value="1.0" class="w-full rounded-xl input-pro px-3.5 py-2.5 text-sm text-white tabular-nums" />
+            <div class="flex gap-1.5 mt-2">
+              <button type="button" data-risk="0.5" class="quick-risk px-2.5 py-1 text-[11px] font-medium rounded-lg bg-slate-800/90 hover:bg-emerald-600/25 hover:text-emerald-300 border border-slate-700/70 text-slate-200 transition">0.5%</button>
+              <button type="button" data-risk="1" class="quick-risk px-2.5 py-1 text-[11px] font-medium rounded-lg bg-slate-800/90 hover:bg-emerald-600/25 hover:text-emerald-300 border border-slate-700/70 text-slate-200 transition">1%</button>
+              <button type="button" data-risk="2" class="quick-risk px-2.5 py-1 text-[11px] font-medium rounded-lg bg-slate-800/90 hover:bg-amber-600/25 hover:text-amber-300 border border-slate-700/70 text-slate-200 transition">2%</button>
+              <button type="button" data-risk="3" class="quick-risk px-2.5 py-1 text-[11px] font-medium rounded-lg bg-slate-800/90 hover:bg-rose-600/25 hover:text-rose-300 border border-slate-700/70 text-slate-200 transition">3%</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="lotStopLoss" class="block text-xs font-semibold text-slate-300 mb-1.5">3. Stop Loss Distance (Pips)</label>
+            <input id="lotStopLoss" type="number" step="1" min="0.5" value="25" class="w-full rounded-xl input-pro px-3.5 py-2.5 text-sm text-white tabular-nums" />
+          </div>
+          <div>
+            <label for="lotPair" class="block text-xs font-semibold text-slate-300 mb-1.5">4. Instrument</label>
+            <select id="lotPair" class="w-full rounded-xl input-pro px-3.5 py-2.5 text-sm text-white"></select>
+          </div>
+        </div>
+
+        <div>
+          <label for="lotPipValStd" class="block text-xs font-semibold text-slate-300 mb-1.5">Pip Value per 1.00 Standard Lot ($)</label>
+          <input id="lotPipValStd" type="number" step="0.1" min="0.01" value="10.00" class="w-full rounded-xl input-pro px-3.5 py-2.5 text-sm text-white tabular-nums" />
+          <p class="text-[11px] text-slate-400 mt-1">Auto-filled from selected pair. Editable for custom broker contract sizes.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button id="saveLotBtn" type="button" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-emerald-300 transition flex items-center justify-center gap-1.5">
+            <i data-lucide="bookmark-plus" class="w-4 h-4"></i>
+            Save to History
+          </button>
+          <button id="copyLotBtn" type="button" class="py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 transition flex items-center justify-center gap-1.5">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            Copy Result
+          </button>
+        </div>
+      </div>
+
+      <div class="lg:col-span-2 glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-4">
+        <div class="space-y-4">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Recommended Size</p>
+          <div class="rounded-2xl bg-gradient-to-br from-sky-950/70 to-slate-900 border border-sky-500/30 p-5 text-center">
+            <p class="text-xs text-sky-300 font-semibold mb-1">Safe Lot Size</p>
+            <p id="lotResultStd" class="text-4xl font-extrabold text-white tracking-tight tabular-nums">0.04</p>
+            <p id="lotResultUnits" class="text-[11px] text-slate-300 mt-1.5 tabular-nums">4,000 units</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-xl bg-slate-950/75 border border-slate-800 p-3">
+              <p class="text-[10px] text-slate-400 uppercase font-semibold">Amount at Risk</p>
+              <p id="lotRiskAmount" class="text-lg font-bold text-rose-400 mt-0.5 tabular-nums">$10.00</p>
+            </div>
+            <div class="rounded-xl bg-slate-950/75 border border-slate-800 p-3">
+              <p class="text-[10px] text-slate-400 uppercase font-semibold">Breakdown</p>
+              <p id="lotMiniMicro" class="text-xs font-bold text-white mt-1.5 tabular-nums">0.4 mini · 4 micro</p>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-slate-950/75 border border-slate-800 p-3 flex items-center justify-between">
+            <span class="text-xs text-slate-400">Consecutive losses to -20%</span>
+            <span id="lotStreakCount" class="text-sm font-bold text-slate-100 tabular-nums">22 trades</span>
+          </div>
+        </div>
+
+        <div id="lotRiskWarning" class="rounded-xl bg-emerald-950/40 border border-emerald-500/30 p-3 text-xs text-emerald-200 flex items-start gap-2">
+          <i data-lucide="shield-check" class="w-4 h-4 shrink-0 mt-0.5"></i>
+          <span>Healthy risk level (1.0% per trade). Good for capital protection.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: RISK : REWARD CALCULATOR -->
+    <section id="tab-rr" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-5 gap-5">
+      <div class="lg:col-span-3 glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-800/80 pb-3.5">
+          <div>
+            <h3 class="text-base font-bold text-white">Risk : Reward Ratio</h3>
+            <p class="text-[11px] text-slate-400 mt-0.5">Check if a trade's potential reward outweighs the risk</p>
+          </div>
+          <div class="flex rounded-lg bg-slate-950 border border-slate-800 p-0.5 text-xs font-semibold">
+            <button type="button" id="rrBuyBtn" class="px-3 py-1.5 rounded-md bg-emerald-600 text-white transition">Buy / Long</button>
+            <button type="button" id="rrSellBtn" class="px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition">Sell / Short</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="rrPair" class="block text-xs font-semibold text-slate-300 mb-1.5">Instrument</label>
+            <select id="rrPair" class="w-full rounded-xl input-pro px-3.5 py-2.5 text-sm text-white"></select>
+          </div>
+          <div>
+            <label for="rrEntry" class="block text-xs font-semibold text-slate-300 mb-1.5">Entry Price</label>
+            <input id="rrEntry" type="number" step="0.0001" value="1.0850" class="w-full rounded-xl input-pro px-3.5 py-2.5 text-sm text-white tabular-nums" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="rrSl" class="block text-xs font-semibold text-rose-300 mb-1.5">Stop Loss Price</label>
+            <input id="rrSl" type="number" step="0.0001" value="1.0820" class="w-full rounded-xl input-pro border-rose-500/40 focus:border-rose-500 px-3.5 py-2.5 text-sm text-white tabular-nums" />
+          </div>
+          <div>
+            <label for="rrTp" class="block text-xs font-semibold text-emerald-300 mb-1.5">Take Profit Price</label>
+            <input id="rrTp" type="number" step="0.0001" value="1.0925" class="w-full rounded-xl input-pro border-emerald-500/40 px-3.5 py-2.5 text-sm text-white tabular-nums" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button id="saveRrBtn" type="button" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-emerald-300 transition flex items-center justify-center gap-1.5">
+            <i data-lucide="bookmark-plus" class="w-4 h-4"></i>
+            Save to History
+          </button>
+          <button id="copyRrBtn" type="button" class="py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 transition flex items-center justify-center gap-1.5">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            Copy Result
+          </button>
+        </div>
+      </div>
+
+      <div class="lg:col-span-2 glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-4">
+        <div class="space-y-4">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Ratio Breakdown</p>
+          <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-5 text-center">
+            <p class="text-xs text-slate-400 font-semibold mb-1">Risk : Reward</p>
+            <p id="rrRatioText" class="text-4xl font-extrabold text-emerald-400 tracking-tight tabular-nums">1 : 2.50</p>
+            <p id="rrStatusText" class="text-[11px] text-emerald-300 mt-1.5">Strong setup (1:2 or better)</p>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex justify-between text-[11px] font-semibold tabular-nums">
+              <span class="text-rose-400">Risk: <span id="rrSlPips">30.0</span> pips</span>
+              <span class="text-emerald-400">Reward: <span id="rrTpPips">75.0</span> pips</span>
+            </div>
+            <div class="h-3.5 w-full rounded-full overflow-hidden flex bg-slate-800 ring-1 ring-white/5">
+              <div id="rrRiskBar" class="bg-gradient-to-r from-rose-600 to-rose-400 h-full transition-all duration-300" style="width: 28.6%"></div>
+              <div id="rrRewardBar" class="bg-gradient-to-r from-emerald-500 to-emerald-400 h-full transition-all duration-300" style="width: 71.4%"></div>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-slate-950/75 border border-slate-800 p-3.5 flex items-center justify-between">
+            <span class="text-xs text-slate-400">Break-Even Win Rate</span>
+            <span id="rrBreakEven" class="text-base font-bold text-amber-300 tabular-nums">28.6%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PROFIT / LOSS CALCULATOR -->
+    <section id="tab-pnl" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-5 gap-5">
+      <div class="lg:col-span-3 glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-800/80 pb-3.5">
+          <div>
+            <h3 class="text-base font-bold text-white">Profit / Loss Estimator</h3>
+            <p class="text-[11px] text-slate-400 mt-0.5">Preview estimated gains or losses between two prices</p>
+          </div>
+          <div class="flex rounded-lg bg-slate-950 border border-slate-800 p-0.5 text-xs font-semibold">
+            <button type="button" id="pnlBuyBtn" class="px-3 py-1.5 rounded-md bg-emerald-600 text-white transition">Buy</button>
+            <button type="button" id="pnlSellBtn" class="px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition">Sell</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="pnlPair" class="block text-xs font-semibold text-slate-300 mb-1.5">Instrument</label>
+            <select id="pnlPair" class="w-full rounded-xl input-pro px-3.5 py-2.5 text-sm text-white"></select>
+          </div>
+          <div>
+            <label for="pnlLot" class="block text-xs font-semibold text-slate-300 mb-1.5">Lot Size</label>
+            <input id="pnlLot" type="number" step="0.01" min="0.01" value="0.50" class="w-full rounded-xl input-pro px-3.5 py-2.5 text-sm text-white tabular-nums" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="pnlOpen" class="block text-xs font-semibold text-slate-300 mb-1.5">Open Price</label>
+            <input id="pnlOpen" type="number" step="0.0001" value="1.0850" class="w-full rounded-xl input-pro px-3.5 py-2.5 text-sm text-white tabular-nums" />
+          </div>
+          <div>
+            <label for="pnlClose" class="block text-xs font-semibold text-slate-300 mb-1.5">Close Price</label>
+            <input id="pnlClose" type="number" step="0.0001" value="1.0900" class="w-full rounded-xl input-pro px-3.5 py-2.5 text-sm text-white tabular-nums" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button id="savePnlBtn" type="button" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-emerald-300 transition flex items-center justify-center gap-1.5">
+            <i data-lucide="bookmark-plus" class="w-4 h-4"></i>
+            Save to History
+          </button>
+          <button id="copyPnlBtn" type="button" class="py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 transition flex items-center justify-center gap-1.5">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            Copy Result
+          </button>
+        </div>
+      </div>
+
+      <div class="lg:col-span-2 glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-4">
+        <div class="space-y-4">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Estimated Outcome</p>
+          <div id="pnlCard" class="hero-metric rounded-2xl p-5 text-center">
+            <p id="pnlOutcomeLabel" class="text-xs text-emerald-300 font-semibold mb-1">Estimated Profit</p>
+            <p id="pnlAmount" class="text-4xl font-extrabold text-emerald-400 tracking-tight tabular-nums">+$250.00</p>
+            <p id="pnlPips" class="text-xs text-slate-200 mt-1.5 tabular-nums">+50.0 pips</p>
+          </div>
+          <div class="rounded-xl bg-slate-950/75 border border-slate-800 p-3.5 flex items-center justify-between">
+            <span class="text-xs text-slate-400">Pip Value (at this lot)</span>
+            <span id="pnlPipVal" class="text-sm font-bold text-white tabular-nums">$5.00 / pip</span>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-400">Excludes broker spread, commission, and swap fees.</p>
+      </div>
+    </section>
+
+    <!-- TAB 5: COMPOUND GROWTH PLANNER -->
+    <section id="tab-compound" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-5 gap-5">
+      <div class="lg:col-span-2 glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="border-b border-slate-800/80 pb-3.5">
+          <h3 class="text-base font-bold text-white">Compound Growth Simulator</h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">Visualize steady account growth over time</p>
+        </div>
+
+        <div>
+          <label for="cmpStart" class="block text-xs font-semibold text-slate-300 mb-1.5">Starting Balance ($)</label>
+          <input id="cmpStart" type="number" step="50" min="10" value="500" class="w-full rounded-xl input-pro px-3.5 py-2.5 text-sm text-white tabular-nums" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="cmpRate" class="block text-xs font-semibold text-slate-300 mb-1.5">Gain / Period (%)</label>
+            <input id="cmpRate" type="number" step="0.5" min="0.1" max="50" value="5" class="w-full rounded-xl input-pro px-3.5 py-2.5 text-sm text-white tabular-nums" />
+          </div>
+          <div>
+            <label for="cmpPeriods" class="block text-xs font-semibold text-slate-300 mb-1.5">Periods</label>
+            <input id="cmpPeriods" type="number" step="1" min="2" max="60" value="12" class="w-full rounded-xl input-pro px-3.5 py-2.5 text-sm text-white tabular-nums" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 pt-2">
+          <div class="rounded-xl bg-slate-950/75 border border-slate-800 p-3">
+            <p class="text-[10px] text-slate-400 uppercase font-semibold">Final Balance</p>
+            <p id="cmpFinal" class="text-lg font-bold text-emerald-400 mt-0.5 tabular-nums">$897.93</p>
+          </div>
+          <div class="rounded-xl bg-slate-950/75 border border-slate-800 p-3">
+            <p class="text-[10px] text-slate-400 uppercase font-semibold">Total Growth</p>
+            <p id="cmpGain" class="text-lg font-bold text-white mt-0.5 tabular-nums">+79.6%</p>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-slate-400 leading-relaxed">Markets fluctuate daily — projections are strictly for planning and education.</p>
+      </div>
+
+      <div class="lg:col-span-3 glass-card rounded-2xl p-5 sm:p-6 flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Projected Equity Curve</p>
+          <span id="cmpProfitTag" class="text-xs font-bold text-emerald-300 tabular-nums">+$397.93 profit</span>
+        </div>
+        <div class="relative h-64 w-full">
+          <canvas id="compoundChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Saved History -->
+    <section class="glass-card rounded-2xl p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+          <i data-lucide="history" class="w-4 h-4 text-emerald-400"></i>
+          Recent Saved Calculations
+        </h3>
+        <button id="clearHistoryBtn" type="button" class="text-[11px] font-medium text-slate-400 hover:text-rose-400 transition">Clear All</button>
+      </div>
+      <div id="historyList" class="space-y-2 text-xs text-slate-400">
+        <p class="text-slate-500 italic">No calculations saved yet. Click "Save to History" on any calculator.</p>
+      </div>
+    </section>
+
+    <!-- Beginner FAQ Section -->
+    <section class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+      <h3 class="text-sm font-bold text-white flex items-center gap-2">
+        <i data-lucide="help-circle" class="w-4 h-4 text-sky-400"></i>
+        Beginner Trading Basics
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs leading-relaxed">
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800/80 p-4 space-y-1.5">
+          <p class="font-bold text-slate-100">What is a Pip?</p>
+          <p class="text-slate-400">A pip is the smallest standard price move in a currency pair (usually 0.0001 for EUR/USD, or 0.01 for USD/JPY). Knowing its dollar value keeps your sizing accurate.</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800/80 p-4 space-y-1.5">
+          <p class="font-bold text-slate-100">Why Risk Only 1%–2%?</p>
+          <p class="text-slate-400">Risking 1% per trade lets your account survive a losing streak while giving your strategy room to recover. Avoid risking 5% or more on a single position.</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800/80 p-4 space-y-1.5">
+          <p class="font-bold text-slate-100">What is a Good R:R Ratio?</p>
+          <p class="text-slate-400">Many traders aim for at least 1:2 — meaning if you risk \$10, you target \$20 in profit. At 1:2, you only need to win 34% of trades to break even.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold shadow-xl opacity-0 pointer-events-none transition-all duration-300 z-50">
+    Saved!
+  </div>
+
+  <!-- Public Footer -->
+  <footer class="border-t border-slate-900/90 py-5 px-4 text-center text-[11px] text-slate-500 space-y-1">
+    <p class="text-slate-400 font-medium">PipFlow Pro · Free Trading Calculator Suite</p>
+    <p>All calculations run locally in your browser — no account or data upload required. Educational estimation tool only; always verify live prices and contract sizes with your broker.</p>
+  </footer>
+
+  <script>
+    const PAIRS = [
+      { symbol: 'EUR/USD', pipSize: 0.0001, contract: 100000, quoteType: 'USD', defaultRate: 1.0850, sampleEntry: 1.0850, sampleSl: 1.0820, sampleTp: 1.0925, sampleClose: 1.0900 },
+      { symbol: 'GBP/USD', pipSize: 0.0001, contract: 100000, quoteType: 'USD', defaultRate: 1.2650, sampleEntry: 1.2650, sampleSl: 1.2620, sampleTp: 1.2725, sampleClose: 1.2700 },
+      { symbol: 'AUD/USD', pipSize: 0.0001, contract: 100000, quoteType: 'USD', defaultRate: 0.6550, sampleEntry: 0.6550, sampleSl: 0.6525, sampleTp: 0.6610, sampleClose: 0.6590 },
+      { symbol: 'NZD/USD', pipSize: 0.0001, contract: 100000, quoteType: 'USD', defaultRate: 0.6050, sampleEntry: 0.6050, sampleSl: 0.6025, sampleTp: 0.6110, sampleClose: 0.6090 },
+      { symbol: 'USD/JPY', pipSize: 0.01,   contract: 100000, quoteType: 'BASE_USD', defaultRate: 154.00, sampleEntry: 154.00, sampleSl: 153.50, sampleTp: 155.25, sampleClose: 154.75 },
+      { symbol: 'USD/CAD', pipSize: 0.0001, contract: 100000, quoteType: 'BASE_USD', defaultRate: 1.3850, sampleEntry: 1.3850, sampleSl: 1.3820, sampleTp: 1.3925, sampleClose: 1.3900 },
+      { symbol: 'USD/CHF', pipSize: 0.0001, contract: 100000, quoteType: 'BASE_USD', defaultRate: 0.8850, sampleEntry: 0.8850, sampleSl: 0.8820, sampleTp: 0.8925, sampleClose: 0.8900 },
+      { symbol: 'XAU/USD (Gold)', pipSize: 0.10, contract: 100, quoteType: 'USD', defaultRate: 2650.00, sampleEntry: 2650.00, sampleSl: 2645.00, sampleTp: 2662.50, sampleClose: 2658.00 },
+      { symbol: 'XAG/USD (Silver)', pipSize: 0.01, contract: 5000, quoteType: 'USD', defaultRate: 30.50, sampleEntry: 30.50, sampleSl: 30.20, sampleTp: 31.25, sampleClose: 30.90 },
+      { symbol: 'NAS100 (Index)', pipSize: 1.0, contract: 1, quoteType: 'USD', defaultRate: 21000.00, sampleEntry: 21000, sampleSl: 20920, sampleTp: 21200, sampleClose: 21120 },
+      { symbol: 'BTC/USD', pipSize: 1.0, contract: 1, quoteType: 'USD', defaultRate: 95000.00, sampleEntry: 95000, sampleSl: 94200, sampleTp: 97000, sampleClose: 96200 }
+    ];
+
+    const CUR_SYMBOL = { USD: '$', EUR: '€', GBP: '£' };
+    const CUR_TO_USD = { USD: 1, EUR: 1.085, GBP: 1.265 };
+
+    const GUIDE_NOTES = {
+      pip: 'Pick your currency pair (like EUR/USD or Gold), enter your lot size (0.01 for beginners), and immediately see how much each pip move is worth.',
+      lot: 'Enter your account balance, the % you are willing to risk (1% is recommended), and your Stop Loss in pips. PipFlow calculates the safest lot size.',
+      rr: 'Choose Buy or Sell, then enter Entry, Stop Loss, and Take Profit prices. Aim for 1:2 or higher so winners outweigh losers.',
+      pnl: 'Select Buy or Sell, enter your lot size, open price, and target close price to preview estimated profit or loss before opening the trade.',
+      compound: 'Test how steady weekly or monthly gains can grow an account over time. Adjust starting balance, percentage, and number of periods.'
+    };
+
+    let activeTab = 'pip';
+    let rrDir = 'buy';
+    let pnlDir = 'buy';
+    let historyItems = [];
+    let cmpChart = null;
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem('pipflow_history_v1');
+        if (raw) historyItems = JSON.parse(raw);
+      } catch (e) { historyItems = []; }
+    }
+
+    function saveHistory() {
+      try {
+        localStorage.setItem('pipflow_history_v1', JSON.stringify(historyItems.slice(0, 12)));
+      } catch (e) {}
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Copied!')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Copied!'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0', 'pointer-events-none');
+      t.classList.add('opacity-100');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        t.classList.add('opacity-0', 'pointer-events-none');
+        t.classList.remove('opacity-100');
+      }, 1800);
+    }
+
+    function getPair(symbol) {
+      return PAIRS.find(p => p.symbol === symbol) || PAIRS[0];
+    }
+
+    function populateSelects() {
+      ['pipPair', 'lotPair', 'rrPair', 'pnlPair'].forEach(id => {
+        const sel = document.getElementById(id);
+        sel.innerHTML = PAIRS.map(p => `<option value="${p.symbol}">${p.symbol}</option>`).join('');
+      });
+    }
+
+    function calcPipUsd(pair, lots, customRate) {
+      const units = pair.contract * lots;
+      let valUsd = pair.pipSize * units;
+      if (pair.quoteType === 'BASE_USD') {
+        const rate = customRate > 0 ? customRate : pair.defaultRate;
+        valUsd = valUsd / rate;
+      }
+      return valUsd;
+    }
+
+    function fmtMoney(val, cur = 'USD') {
+      const sym = CUR_SYMBOL[cur] || '$';
+      const safe = Number.isFinite(val) ? val : 0;
+      return `${sym}${Math.abs(safe).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function updatePip() {
+      const pair = getPair(document.getElementById('pipPair').value);
+      const cur = document.getElementById('pipAccountCur').value;
+      const lots = Math.max(0.01, parseFloat(document.getElementById('pipLotSize').value) || 0.01);
+      const pips = Math.max(1, parseFloat(document.getElementById('pipCount').value) || 1);
+
+      const rateWrap = document.getElementById('pipRateWrap');
+      const rateInput = document.getElementById('pipRate');
+      if (pair.quoteType === 'BASE_USD') {
+        rateWrap.classList.remove('hidden');
+        document.getElementById('pipRateLabel').textContent = pair.symbol;
+      } else {
+        rateWrap.classList.add('hidden');
+      }
+
+      const customRate = parseFloat(rateInput.value) || pair.defaultRate;
+      const valUsd = calcPipUsd(pair, lots, customRate);
+      const valCur = valUsd / (CUR_TO_USD[cur] || 1);
+
+      document.getElementById('pipSizeInfo').textContent = pair.pipSize;
+      document.getElementById('pipContractInfo').textContent = pair.contract.toLocaleString('en-US');
+      document.getElementById('pipValueOne').textContent = fmtMoney(valCur, cur);
+      document.getElementById('pipUnitsText').textContent = `${(pair.contract * lots).toLocaleString('en-US')} units · ${lots.toFixed(2)} lot`;
+      document.getElementById('pipValue10').textContent = fmtMoney(valCur * 10, cur);
+      document.getElementById('pipCountEcho').textContent = pips;
+      document.getElementById('pipValueTotal').textContent = fmtMoney(valCur * pips, cur);
+      document.getElementById('pipValue100').textContent = fmtMoney(valCur * 100, cur);
+
+      const formula = pair.quoteType === 'BASE_USD'
+        ? `(${pair.pipSize} × ${(pair.contract * lots).toLocaleString('en-US')}) ÷ ${customRate} = ${fmtMoney(valCur, cur)}`
+        : `${pair.pipSize} × ${(pair.contract * lots).toLocaleString('en-US')} = ${fmtMoney(valCur, cur)}`;
+      document.getElementById('pipFormulaText').textContent = formula;
+    }
+
+    function syncLotPairRate() {
+      const pair = getPair(document.getElementById('lotPair').value);
+      const stdPipUsd = calcPipUsd(pair, 1, pair.defaultRate);
+      document.getElementById('lotPipValStd').value = stdPipUsd.toFixed(2);
+      updateLot();
+    }
+
+    function updateLot() {
+      const balance = Math.max(0, parseFloat(document.getElementById('lotBalance').value) || 0);
+      const riskPct = Math.max(0.01, Math.min(99, parseFloat(document.getElementById('lotRiskPct').value) || 1));
+      const sl = Math.max(0.1, parseFloat(document.getElementById('lotStopLoss').value) || 1);
+      const pipValStd = Math.max(0.01, parseFloat(document.getElementById('lotPipValStd').value) || 10);
+      const pair = getPair(document.getElementById('lotPair').value);
+
+      const riskAmt = balance * (riskPct / 100);
+      const lots = riskAmt / (sl * pipValStd);
+      const streak = Math.max(1, Math.floor(Math.log(0.8) / Math.log(1 - riskPct / 100)));
+
+      document.getElementById('lotRiskAmount').textContent = fmtMoney(riskAmt, 'USD');
+      document.getElementById('lotResultStd').textContent = lots.toFixed(2);
+      document.getElementById('lotResultUnits').textContent = `${Math.round(lots * pair.contract).toLocaleString('en-US')} units`;
+      document.getElementById('lotMiniMicro').textContent = `${(lots * 10).toFixed(1)} mini · ${(lots * 100).toFixed(0)} micro`;
+      document.getElementById('lotStreakCount').textContent = `${streak} trades`;
+
+      const warn = document.getElementById('lotRiskWarning');
+      if (riskPct > 3) {
+        warn.className = 'rounded-xl bg-rose-950/50 border border-rose-500/40 p-3 text-xs text-rose-200 flex items-start gap-2';
+        warn.innerHTML = `<i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5"></i><span>High risk (${riskPct.toFixed(1)}%). A short losing streak can sharply reduce your balance.</span>`;
+      } else if (riskPct > 2) {
+        warn.className = 'rounded-xl bg-amber-950/40 border border-amber-500/40 p-3 text-xs text-amber-200 flex items-start gap-2';
+        warn.innerHTML = `<i data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5"></i><span>Moderate risk (${riskPct.toFixed(1)}%). Many traders stay at 1%–2% per trade.</span>`;
+      } else {
+        warn.className = 'rounded-xl bg-emerald-950/40 border border-emerald-500/30 p-3 text-xs text-emerald-200 flex items-start gap-2';
+        warn.innerHTML = `<i data-lucide="shield-check" class="w-4 h-4 shrink-0 mt-0.5"></i><span>Healthy risk level (${riskPct.toFixed(1)}% per trade). Good for capital protection.</span>`;
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function syncRrPairSamples() {
+      const pair = getPair(document.getElementById('rrPair').value);
+      document.getElementById('rrEntry').value = pair.sampleEntry;
+      if (rrDir === 'buy') {
+        document.getElementById('rrSl').value = pair.sampleSl;
+        document.getElementById('rrTp').value = pair.sampleTp;
+      } else {
+        const slDiff = Math.abs(pair.sampleEntry - pair.sampleSl);
+        const tpDiff = Math.abs(pair.sampleTp - pair.sampleEntry);
+        const dec = pair.pipSize < 0.01 ? 4 : 2;
+        document.getElementById('rrSl').value = (pair.sampleEntry + slDiff).toFixed(dec);
+        document.getElementById('rrTp').value = (pair.sampleEntry - tpDiff).toFixed(dec);
+      }
+      updateRr();
+    }
+
+    function updateRr() {
+      const pair = getPair(document.getElementById('rrPair').value);
+      const entry = parseFloat(document.getElementById('rrEntry').value) || 0;
+      const sl = parseFloat(document.getElementById('rrSl').value) || 0;
+      const tp = parseFloat(document.getElementById('rrTp').value) || 0;
+
+      const riskPips = rrDir === 'buy' ? (entry - sl) / pair.pipSize : (sl - entry) / pair.pipSize;
+      const rewardPips = rrDir === 'buy' ? (tp - entry) / pair.pipSize : (entry - tp) / pair.pipSize;
+
+      if (riskPips <= 0 || rewardPips <= 0) {
+        document.getElementById('rrRatioText').textContent = 'Invalid';
+        document.getElementById('rrRatioText').className = 'text-3xl font-extrabold text-rose-400 tracking-tight';
+        document.getElementById('rrStatusText').textContent = rrDir === 'buy'
+          ? 'Buy: SL must be below Entry, TP above Entry.'
+          : 'Sell: SL must be above Entry, TP below Entry.';
+        document.getElementById('rrSlPips').textContent = riskPips.toFixed(1);
+        document.getElementById('rrTpPips').textContent = rewardPips.toFixed(1);
+        document.getElementById('rrBreakEven').textContent = '—';
+        document.getElementById('rrRiskBar').style.width = '50%';
+        document.getElementById('rrRewardBar').style.width = '50%';
+        return;
+      }
+
+      const ratio = rewardPips / riskPips;
+      const breakEven = (1 / (1 + ratio)) * 100;
+      const riskPctWidth = (riskPips / (riskPips + rewardPips)) * 100;
+
+      document.getElementById('rrRatioText').textContent = `1 : ${ratio.toFixed(2)}`;
+      document.getElementById('rrRatioText').className = ratio >= 2
+        ? 'text-4xl font-extrabold text-emerald-400 tracking-tight tabular-nums'
+        : ratio >= 1
+          ? 'text-4xl font-extrabold text-amber-300 tracking-tight tabular-nums'
+          : 'text-4xl font-extrabold text-rose-400 tracking-tight tabular-nums';
+
+      document.getElementById('rrStatusText').textContent = ratio >= 2
+        ? 'Strong setup (1:2 or better)'
+        : ratio >= 1
+          ? 'Acceptable setup (needs higher win rate)'
+          : 'Weak setup (risk exceeds reward)';
+
+      document.getElementById('rrSlPips').textContent = riskPips.toFixed(1);
+      document.getElementById('rrTpPips').textContent = rewardPips.toFixed(1);
+      document.getElementById('rrBreakEven').textContent = `${breakEven.toFixed(1)}%`;
+      document.getElementById('rrRiskBar').style.width = `${Math.max(8, Math.min(92, riskPctWidth))}%`;
+      document.getElementById('rrRewardBar').style.width = `${Math.max(8, Math.min(92, 100 - riskPctWidth))}%`;
+    }
+
+    function syncPnlPairSamples() {
+      const pair = getPair(document.getElementById('pnlPair').value);
+      document.getElementById('pnlOpen').value = pair.sampleEntry;
+      document.getElementById('pnlClose').value = pair.sampleClose;
+      updatePnl();
+    }
+
+    function updatePnl() {
+      const pair = getPair(document.getElementById('pnlPair').value);
+      const lots = Math.max(0.01, parseFloat(document.getElementById('pnlLot').value) || 0.01);
+      const openP = parseFloat(document.getElementById('pnlOpen').value) || 0;
+      const closeP = parseFloat(document.getElementById('pnlClose').value) || 0;
+
+      const pips = pnlDir === 'buy' ? (closeP - openP) / pair.pipSize : (openP - closeP) / pair.pipSize;
+      const pipValUsd = calcPipUsd(pair, lots, closeP > 0 ? closeP : pair.defaultRate);
+      const pnlUsd = pips * pipValUsd;
+
+      const isProfit = pnlUsd >= 0;
+      const card = document.getElementById('pnlCard');
+      card.className = isProfit
+        ? 'hero-metric rounded-2xl p-5 text-center'
+        : 'rounded-2xl bg-gradient-to-br from-rose-950/75 to-slate-900 border border-rose-500/35 p-5 text-center';
+
+      document.getElementById('pnlOutcomeLabel').textContent = isProfit ? 'Estimated Profit' : 'Estimated Loss';
+      document.getElementById('pnlOutcomeLabel').className = isProfit ? 'text-xs text-emerald-300 font-semibold mb-1' : 'text-xs text-rose-300 font-semibold mb-1';
+      document.getElementById('pnlAmount').textContent = `${isProfit ? '+' : '-'}${fmtMoney(pnlUsd, 'USD')}`;
+      document.getElementById('pnlAmount').className = isProfit ? 'text-4xl font-extrabold text-emerald-400 tracking-tight tabular-nums' : 'text-4xl font-extrabold text-rose-400 tracking-tight tabular-nums';
+      document.getElementById('pnlPips').textContent = `${pips >= 0 ? '+' : ''}${pips.toFixed(1)} pips`;
+      document.getElementById('pnlPipVal').textContent = `${fmtMoney(pipValUsd, 'USD')} / pip`;
+    }
+
+    function updateCompound() {
+      const start = Math.max(1, parseFloat(document.getElementById('cmpStart').value) || 500);
+      const rate = Math.max(0.1, Math.min(50, parseFloat(document.getElementById('cmpRate').value) || 5));
+      const periods = Math.max(2, Math.min(60, parseInt(document.getElementById('cmpPeriods').value, 10) || 12));
+
+      const labels = ['Start'];
+      const data = [start];
+      let bal = start;
+      for (let i = 1; i <= periods; i++) {
+        bal = bal * (1 + rate / 100);
+        labels.push(`P${i}`);
+        data.push(Number(bal.toFixed(2)));
+      }
+
+      const profit = bal - start;
+      const pct = ((bal - start) / start) * 100;
+      document.getElementById('cmpFinal').textContent = fmtMoney(bal, 'USD');
+      document.getElementById('cmpGain').textContent = `+${pct.toFixed(1)}%`;
+      document.getElementById('cmpProfitTag').textContent = `+${fmtMoney(profit, 'USD')} profit`;
+
+      const canvas = document.getElementById('compoundChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      if (cmpChart) {
+        cmpChart.data.labels = labels;
+        cmpChart.data.datasets[0].data = data;
+        cmpChart.update();
+        return;
+      }
+      cmpChart = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Equity ($)',
+            data,
+            borderColor: '#10b981',
+            backgroundColor: 'rgba(16, 185, 129, 0.14)',
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.35,
+            pointRadius: 3,
+            pointBackgroundColor: '#10b981'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              borderColor: '#334155',
+              borderWidth: 1,
+              titleColor: '#e2e8f0',
+              bodyColor: '#34d399',
+              callbacks: {
+                label: (ctx) => `$${ctx.parsed.y.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { color: 'rgba(51,65,85,0.25)' }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+            y: {
+              grid: { color: 'rgba(51,65,85,0.25)' },
+              ticks: {
+                color: '#94a3b8',
+                font: { size: 10 },
+                callback: (v) => '$' + v.toLocaleString('en-US')
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function addHistory(type, text) {
+      historyItems.unshift({
+        id: Date.now(),
+        type,
+        text,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      historyItems = historyItems.slice(0, 12);
+      saveHistory();
+      renderHistory();
+      showToast('Saved to history');
+    }
+
+    function renderHistory() {
+      const container = document.getElementById('historyList');
+      if (!historyItems.length) {
+        container.innerHTML = '<p class="text-slate-500 italic">No calculations saved yet. Click "Save to History" on any calculator.</p>';
+        return;
+      }
+      container.innerHTML = historyItems.map(item => `
+        <div class="flex items-center justify-between gap-3 rounded-xl bg-slate-950/70 border border-slate-800/80 px-3.5 py-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-emerald-300 border border-slate-700/70">${item.type}</span>
+            <span class="text-slate-200 truncate tabular-nums">${item.text}</span>
+          </div>
+          <span class="shrink-0 text-[10px] text-slate-500 tabular-nums">${item.time}</span>
+        </div>
+      `).join('');
+    }
+
+    function switchTab(name) {
+      activeTab = name;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        if (btn.dataset.tab === name) {
+          btn.classList.add('tab-active');
+          btn.classList.remove('text-slate-300', 'hover:text-white', 'hover:bg-slate-800/80');
+        } else {
+          btn.classList.remove('tab-active');
+          btn.classList.add('text-slate-300', 'hover:text-white', 'hover:bg-slate-800/80');
+        }
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${name}`).classList.remove('hidden');
+      document.getElementById('guideText').textContent = GUIDE_NOTES[name] || '';
+      if (name === 'compound') {
+        setTimeout(() => updateCompound(), 40);
+      }
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('toggleLangBtn').addEventListener('click', () => {
+      document.getElementById('guideBanner').classList.toggle('hidden');
+      document.getElementById('guideText').textContent = GUIDE_NOTES[activeTab];
+    });
+
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+      document.getElementById('pipLotSize').value = '0.10';
+      document.getElementById('pipCount').value = '25';
+      document.getElementById('pipPair').value = 'EUR/USD';
+      document.getElementById('pipAccountCur').value = 'USD';
+      document.getElementById('lotBalance').value = '1000';
+      document.getElementById('lotRiskPct').value = '1.0';
+      document.getElementById('lotStopLoss').value = '25';
+      document.getElementById('lotPair').value = 'EUR/USD';
+      document.getElementById('rrPair').value = 'EUR/USD';
+      document.getElementById('pnlPair').value = 'EUR/USD';
+      document.getElementById('pnlLot').value = '0.50';
+      document.getElementById('cmpStart').value = '500';
+      document.getElementById('cmpRate').value = '5';
+      document.getElementById('cmpPeriods').value = '12';
+      updatePip();
+      syncLotPairRate();
+      syncRrPairSamples();
+      syncPnlPairSamples();
+      updateCompound();
+      showToast('All values reset');
+    });
+
+    ['pipPair', 'pipAccountCur', 'pipLotSize', 'pipCount', 'pipRate'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        if (id === 'pipPair') {
+          document.getElementById('pipRate').value = getPair(document.getElementById('pipPair').value).defaultRate;
+        }
+        updatePip();
+      });
+    });
+    document.querySelectorAll('.quick-lot').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('pipLotSize').value = btn.dataset.lot;
+        updatePip();
+      });
+    });
+    document.getElementById('savePipBtn').addEventListener('click', () => {
+      addHistory('PIP', `${document.getElementById('pipPair').value} · ${document.getElementById('pipLotSize').value} lot → ${document.getElementById('pipValueOne').textContent}/pip`);
+    });
+    document.getElementById('copyPipBtn').addEventListener('click', () => {
+      copyText(`${document.getElementById('pipPair').value} (${document.getElementById('pipLotSize').value} lot): ${document.getElementById('pipValueOne').textContent} per pip`);
+    });
+
+    document.getElementById('lotPair').addEventListener('change', syncLotPairRate);
+    ['lotBalance', 'lotRiskPct', 'lotStopLoss', 'lotPipValStd'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateLot);
+    });
+    document.querySelectorAll('.quick-risk').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('lotRiskPct').value = btn.dataset.risk;
+        updateLot();
+      });
+    });
+    document.getElementById('saveLotBtn').addEventListener('click', () => {
+      addHistory('LOT', `${document.getElementById('lotPair').value} · $${document.getElementById('lotBalance').value} (${document.getElementById('lotRiskPct').value}%) → ${document.getElementById('lotResultStd').textContent} lot`);
+    });
+    document.getElementById('copyLotBtn').addEventListener('click', () => {
+      copyText(`${document.getElementById('lotPair').value} Recommended Lot: ${document.getElementById('lotResultStd').textContent} (Risk ${document.getElementById('lotRiskAmount').textContent})`);
+    });
+
+    document.getElementById('rrPair').addEventListener('change', syncRrPairSamples);
+    ['rrEntry', 'rrSl', 'rrTp'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateRr);
+    });
+    document.getElementById('rrBuyBtn').addEventListener('click', () => {
+      rrDir = 'buy';
+      document.getElementById('rrBuyBtn').className = 'px-3 py-1.5 rounded-md bg-emerald-600 text-white transition';
+      document.getElementById('rrSellBtn').className = 'px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition';
+      syncRrPairSamples();
+    });
+    document.getElementById('rrSellBtn').addEventListener('click', () => {
+      rrDir = 'sell';
+      document.getElementById('rrSellBtn').className = 'px-3 py-1.5 rounded-md bg-rose-600 text-white transition';
+      document.getElementById('rrBuyBtn').className = 'px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition';
+      syncRrPairSamples();
+    });
+    document.getElementById('saveRrBtn').addEventListener('click', () => {
+      addHistory('R:R', `${document.getElementById('rrPair').value} ${rrDir.toUpperCase()} → ${document.getElementById('rrRatioText').textContent}`);
+    });
+    document.getElementById('copyRrBtn').addEventListener('click', () => {
+      copyText(`${document.getElementById('rrPair').value} ${rrDir.toUpperCase()} R:R ${document.getElementById('rrRatioText').textContent} (Break-even ${document.getElementById('rrBreakEven').textContent})`);
+    });
+
+    document.getElementById('pnlPair').addEventListener('change', syncPnlPairSamples);
+    ['pnlLot', 'pnlOpen', 'pnlClose'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updatePnl);
+    });
+    document.getElementById('pnlBuyBtn').addEventListener('click', () => {
+      pnlDir = 'buy';
+      document.getElementById('pnlBuyBtn').className = 'px-3 py-1.5 rounded-md bg-emerald-600 text-white transition';
+      document.getElementById('pnlSellBtn').className = 'px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition';
+      updatePnl();
+    });
+    document.getElementById('pnlSellBtn').addEventListener('click', () => {
+      pnlDir = 'sell';
+      document.getElementById('pnlSellBtn').className = 'px-3 py-1.5 rounded-md bg-rose-600 text-white transition';
+      document.getElementById('pnlBuyBtn').className = 'px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition';
+      updatePnl();
+    });
+    document.getElementById('savePnlBtn').addEventListener('click', () => {
+      addHistory('P/L', `${document.getElementById('pnlPair').value} ${pnlDir.toUpperCase()} → ${document.getElementById('pnlAmount').textContent} (${document.getElementById('pnlPips').textContent})`);
+    });
+    document.getElementById('copyPnlBtn').addEventListener('click', () => {
+      copyText(`${document.getElementById('pnlPair').value} ${pnlDir.toUpperCase()} ${document.getElementById('pnlLot').value} lot: ${document.getElementById('pnlAmount').textContent} (${document.getElementById('pnlPips').textContent})`);
+    });
+
+    ['cmpStart', 'cmpRate', 'cmpPeriods'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateCompound);
+    });
+
+    document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+      historyItems = [];
+      saveHistory();
+      renderHistory();
+      showToast('History cleared');
+    });
+
+    populateSelects();
+    loadHistory();
+    renderHistory();
+    updatePip();
+    syncLotPairRate();
+    syncRrPairSamples();
+    syncPnlPairSamples();
+    updateCompound();
+    document.getElementById('guideText').textContent = GUIDE_NOTES[activeTab];
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>
